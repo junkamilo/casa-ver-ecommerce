@@ -69,6 +69,8 @@ const nextConfig: NextConfig = {
           ]
           : ["localhost:3000", ...(tunnelHost ? [tunnelHost] : [])],
     },
+    // Avisa de upgrades de seguridad de Next.js en `next dev` y `next build`.
+    agentUpgrade: "security",
     // Persiste compilaciones de Turbopack entre reinicios de `next dev`.
     turbopackFileSystemCacheForDev: true,
     // Solo en producción: datos siempre frescos al navegar en el cliente.
