@@ -18,7 +18,8 @@
     "email:test": "tsx scripts/email-test.ts",
     "bench:shop-listing": "k6 run k6/shop-listing.js",
     "bench:shop-search": "k6 run k6/shop-search.js",
-    "bench:shop-baseline": "node scripts/bench-shop-baseline.mjs"
+    "bench:shop-baseline": "node scripts/bench-shop-baseline.mjs",
+    "bold:poll": "node scripts/bold-poll.mjs"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",

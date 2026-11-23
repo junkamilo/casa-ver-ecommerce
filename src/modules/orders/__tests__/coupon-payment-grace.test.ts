@@ -48,9 +48,9 @@ describe("markPaid — sin cupones locales", () => {
     expect(source).not.toMatch(/\.coupon\.|couponUsage|"coupons"/);
   });
 
-  it("markPaid valida paymentExpiresAt con isOrderWithinPaymentGrace", () => {
-    expect(source).toContain("isOrderWithinPaymentGrace");
-    expect(source).toContain("OrderPaymentGraceExpiredError");
+  it("markPaid no rechaza un pago que Bold ya confirmó aunque el plazo haya vencido", () => {
+    expect(source).not.toContain("isOrderWithinPaymentGrace");
+    expect(source).not.toContain("OrderPaymentGraceExpiredError");
   });
 });
 

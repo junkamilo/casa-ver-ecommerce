@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from "react";
+import { aplicarPreciosDelPos, type CartPriceChange } from "@/modules/checkout/domain/cart-prices";
 import { useSession } from "next-auth/react";
 import { StaticImageData } from "next/image";
 import { parsePosLineId } from "@/modules/posIntegration/domain/pos-mapper";
@@ -48,6 +49,11 @@ interface CartContextType {
   openCart: () => void;
   closeCart: () => void;
   buyNowItem: CartItem | null;
+  /** Vuelve a consultar al POS el precio de cada ítem; devuelve lo que cambió. */
+  refreshPrices: () => Promise<CartPriceChange[]>;
+  /** Productos cuyo precio cambió al consultar al POS (el carrito tenía el precio viejo). */
+  cambiosPrecio: CartPriceChange[];
+  limpiarCambiosPrecio: () => void;
   setBuyNow: (product: CartProductInput, quantity: number, color: CartColorInput, size?: string) => void;
   clearBuyNow: () => void;
 }
@@ -74,21 +80,75 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [buyNowItem, setBuyNowItem] = useState<CartItem | null>(null);
+  const [cambiosPrecio, setCambiosPrecio] = useState<CartPriceChange[]>([]);
+  const itemsRef = useRef<CartItem[]>(items);
+  const buyNowRef = useRef<CartItem | null>(buyNowItem);
+  useEffect(() => {
+    itemsRef.current = items;
+    buyNowRef.current = buyNowItem;
+  }, [items, buyNowItem]);
+
+  // El precio que manda es el del POS (el mismo que se cobra al crear el pedido). El carrito lo guardó al
+  // agregar el producto y puede quedar viejo: aquí se actualiza y se deja constancia de lo que cambió.
+  const refrescarPrecios = useCallback(async (lista: CartItem[], compra: CartItem | null): Promise<CartPriceChange[]> => {
+    const ids = [...new Set([...lista.map((i) => i.variantId), ...(compra ? [compra.variantId] : [])])].filter(Boolean);
+    if (ids.length === 0) return [];
+    let precios: Record<string, number>;
+    try {
+      const res = await fetch("/api/cart/prices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ variantIds: ids }),
+      });
+      if (!res.ok) return [];
+      const data = (await res.json()) as { ok?: boolean; prices?: Record<string, number> };
+      if (!data.ok || !data.prices) return [];
+      precios = data.prices;
+    } catch {
+      return [];
+    }
+    const cambios = [
+      ...aplicarPreciosDelPos(lista, precios).cambios,
+      ...(compra ? aplicarPreciosDelPos([compra], precios).cambios : []),
+    ];
+    setItems((actual) => aplicarPreciosDelPos(actual, precios).items);
+    if (compra) {
+      const compraNueva = aplicarPreciosDelPos([compra], precios).items[0];
+      if (compraNueva.price !== compra.price) {
+        setBuyNowItem((actual) => (actual ? aplicarPreciosDelPos([actual], precios).items[0] : actual));
+        try { localStorage.setItem(BUY_NOW_KEY, JSON.stringify(compraNueva)); } catch {}
+      }
+    }
+    setCambiosPrecio(cambios);
+    return cambios;
+  }, []);
+
+  const refreshPrices = useCallback(
+    () => refrescarPrecios(itemsRef.current, buyNowRef.current),
+    [refrescarPrecios],
+  );
+  const limpiarCambiosPrecio = useCallback(() => setCambiosPrecio([]), []);
   const { data: session } = useSession();
   const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ── Hidratación desde localStorage (evita mismatch SSR) ─────────────────────
   useEffect(() => {
     queueMicrotask(() => {
+      let lista: CartItem[] = [];
+      let compra: CartItem | null = null;
       try {
         const storedCart = localStorage.getItem(CART_KEY);
-        if (storedCart) setItems((JSON.parse(storedCart) as CartItem[]).map(withPosLineId));
+        if (storedCart) lista = (JSON.parse(storedCart) as CartItem[]).map(withPosLineId);
 
         const storedBuyNow = localStorage.getItem(BUY_NOW_KEY);
-        if (storedBuyNow) setBuyNowItem(withPosLineId(JSON.parse(storedBuyNow) as CartItem));
+        if (storedBuyNow) compra = withPosLineId(JSON.parse(storedBuyNow) as CartItem);
       } catch {}
+      if (lista.length > 0) setItems(lista);
+      if (compra) setBuyNowItem(compra);
+      // Al cargar la página, el carrito se pone al precio actual del POS.
+      void refrescarPrecios(lista, compra);
     });
-  }, []);
+  }, [refrescarPrecios]);
 
   // ── Sincronizar items → localStorage ────────────────────────────────────────
   useEffect(() => {
@@ -226,6 +286,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       items, addToCart, removeFromCart, updateQuantity, clearCart,
       cartCount, subtotal, isCartOpen, openCart, closeCart,
       buyNowItem, setBuyNow, clearBuyNow,
+      refreshPrices, cambiosPrecio, limpiarCambiosPrecio,
     }}>
       {children}
     </CartContext.Provider>

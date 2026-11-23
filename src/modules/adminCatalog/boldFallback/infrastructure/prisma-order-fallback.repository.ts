@@ -23,6 +23,7 @@ export class PrismaOrderFallbackRepository {
         id: true,
         orderNumber: true,
         transactionId: true,
+        boldLinkId: true,
         createdAt: true,
       },
       orderBy: { createdAt: "asc" },

@@ -1,6 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { isOrderWithinPaymentGrace } from "@/modules/checkout/domain/order-payment-grace";
-import { OrderPaymentGraceExpiredError } from "../application/order.errors";
 import type { PaidOrderDTO, ReleaseOrderTargetStatus } from "../contracts/order-payment.dto";
 
 export type MarkPaidResult = {
@@ -47,12 +45,7 @@ export class PrismaOrderRepository {
         return { order: order as PaidOrderDTO, newlyPaid: false };
       }
 
-      if (
-        order.status === "PENDING" &&
-        !isOrderWithinPaymentGrace(order.paymentExpiresAt)
-      ) {
-        throw new OrderPaymentGraceExpiredError();
-      }
+      // Bold ya confirmó el cobro: un pago recibido se acepta aunque el plazo para pagar haya vencido.
 
       const updatedOrder = await tx.order.update({
         where: { id: order.id },

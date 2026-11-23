@@ -7,6 +7,7 @@ import { FormProvider } from "react-hook-form";
 import { useCheckout } from "./hooks/useCheckout";
 import { useAutoSaveAddress } from "./hooks/useAutoSaveAddress";
 import CheckoutMobileSummary from "./components/CheckoutMobileSummary";
+import AvisoPreciosActualizados from "./components/AvisoPreciosActualizados";
 import CheckoutHeader from "./components/CheckoutHeader";
 import ContactSection from "./components/ContactSection";
 import DeliverySection from "./components/DeliverySection";
@@ -50,6 +51,7 @@ export default function CheckoutPage() {
   const {
     form,
     items,
+    cambiosPrecio,
     subtotal,
     shippingCost,
     shippingQuote,
@@ -92,6 +94,8 @@ export default function CheckoutPage() {
         shippingSavings={shippingQuote.baseCost}
         threshold={shippingQuote.freeShippingThreshold ?? 0}
       />
+
+      <AvisoPreciosActualizados cambios={cambiosPrecio} />
 
       <form
         onSubmit={onSubmit}

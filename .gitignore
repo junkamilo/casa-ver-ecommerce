@@ -50,3 +50,67 @@ ngrok-v3-stable-windows-amd64/
 
 # secretos de build y runtime (no versionar)
 secrets/
+
+# documentación interna en markdown: no se versiona (puede contener datos operativos)
+*.md
+md/
+
+# claves, certificados y credenciales (nunca versionar)
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*credentials*.json
+*service-account*.json
+*adminsdk*.json
+.npmrc
+.netrc
+.pgpass
+
+# respaldos, dumps y bases locales
+backups/
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+
+# archivos comprimidos
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# logs y temporales
+*.log
+*.tmp
+*.tmp[0-9]*
+*.swp
+*~
+.eslintcache
+
+# configuración local de editores, sistema y herramientas
+.idea/
+.vscode/
+*.code-workspace
+*.local.json
+Thumbs.db
+desktop.ini
+.claude/
+
+# caches y salidas de herramientas
+.swc/
+dist/
+.turbo/
+test-results/
+playwright-report/
+
+# cliente de Prisma generado: no se importa; se regenera con prisma generate (postinstall)
+src/generated/

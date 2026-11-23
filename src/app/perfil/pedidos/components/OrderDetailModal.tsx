@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  X, Package, MapPin, Truck, CheckCircle2, AlertCircle,
+  X, Package, MapPin, CheckCircle2, AlertCircle,
   CreditCard, Clock, Circle,
 } from "lucide-react";
 import { OrderDetailModalProps, OrderStatus } from "../types";
@@ -214,29 +214,6 @@ export function OrderDetailModal({ order, onClose, onDelivered }: OrderDetailMod
                 </div>
               </div>
             </div>
-
-            {/* Código de seguimiento */}
-            {order.trackingCode && (
-              <div>
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
-                  Seguimiento
-                </h3>
-                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl text-xs">
-                  <Truck className="w-4 h-4 text-gray-400 shrink-0" />
-                  <span className="font-mono tracking-wide text-gray-700">{order.trackingCode}</span>
-                  {order.trackingUrl && (
-                    <a
-                      href={order.trackingUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ml-auto font-semibold text-[color:var(--theme-primary)] hover:underline"
-                    >
-                      Rastrear envío
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
 
             {/* Confirmar entrega */}
             {order.status === "SHIPPED" && (

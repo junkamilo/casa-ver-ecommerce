@@ -32,8 +32,6 @@ const pos = posCustomerOrderSchema.parse({
   saleNumber: "V-001420",
   status: "REGISTRADA",
   fulfillmentStatus: "SHIPPED",
-  trackingNumber: "ENVIA-1",
-  trackingUrl: "https://rastreo.test/1",
   paidAt: "2026-10-26T15:04:00Z",
   shippedAt: "2026-10-27T09:15:00Z",
   updatedAt: "2026-10-27T09:15:00Z",
@@ -52,11 +50,9 @@ const pos = posCustomerOrderSchema.parse({
 });
 
 describe("«Mis pedidos» con la logística del POS", () => {
-  it("toma del POS el estado, la guía, el destinatario y las prendas (con la foto de la web)", () => {
+  it("toma del POS el estado, el destinatario y las prendas (con la foto de la web)", () => {
     const view = toCustomerOrderView(neon, pos);
     expect(view.status).toBe("SHIPPED");
-    expect(view.trackingCode).toBe("ENVIA-1");
-    expect(view.trackingUrl).toBe("https://rastreo.test/1");
     expect(view.shippedAt).toBe("2026-10-27T09:15:00Z");
     expect(view.shippingAddress.fullName).toBe("Mariana Gómez");
     expect(view.shippingRateName).toBe("Metropolitana Bucaramanga");
@@ -71,7 +67,6 @@ describe("«Mis pedidos» con la logística del POS", () => {
   it("sin el POS muestra lo que sabe la web (pedido sin pagar o aún sin registrar)", () => {
     const view = toCustomerOrderView({ ...neon, status: "PENDING", paidAt: null }, null);
     expect(view.status).toBe("PENDING");
-    expect(view.trackingCode).toBeUndefined();
     expect(view.shippedAt).toBeNull();
     expect(view.items).toHaveLength(2);
   });

@@ -58,8 +58,6 @@ export interface CustomerOrderView {
   paidAt: string | null;
   shippedAt: string | null;
   deliveredAt: string | null;
-  trackingCode?: string;
-  trackingUrl?: string;
   shippingRateName?: string;
   shippingAddress: { fullName: string; address: string; city: string; department: string };
   items: {
@@ -145,8 +143,6 @@ export function toCustomerOrderView(neon: NeonOrderForCustomer, pos: PosCustomer
     paidAt: pos.paidAt ?? base.paidAt,
     shippedAt: pos.shippedAt,
     deliveredAt: pos.deliveredAt,
-    trackingCode: pos.trackingNumber ?? undefined,
-    trackingUrl: pos.trackingUrl ?? undefined,
     shippingRateName: pos.shippingRateName ?? undefined,
     shippingAddress: {
       fullName: pos.shippingName ?? base.shippingAddress.fullName,

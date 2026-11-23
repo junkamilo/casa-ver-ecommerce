@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getCustomerOrders } from "@/modules/orders/application/customer-orders";
 
-/** «Mis pedidos»: el pago sale de la web y la logística (estado, guía, fechas y prendas) del POS. */
+/** «Mis pedidos»: el pago sale de la web y la logística (estado, fechas y prendas) del POS. */
 export async function GET() {
   try {
     const session = await auth();

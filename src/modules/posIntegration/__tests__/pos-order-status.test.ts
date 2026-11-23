@@ -35,8 +35,6 @@ describe("estado de pedidos entre el POS y la web", () => {
       saleNumber: "CV-000200",
       saleStatus: "COMPLETED",
       fulfillmentStatus: "SHIPPED",
-      trackingNumber: "GUIA-1",
-      trackingUrl: null,
       shippedAt: "2026-10-15T18:00:00Z",
       deliveredAt: null,
       updatedAt: "2026-10-15T18:00:00Z",
@@ -44,6 +42,5 @@ describe("estado de pedidos entre el POS y la web", () => {
       lastError: null,
     });
     expect(status.fulfillmentStatus).toBe("SHIPPED");
-    expect(status.trackingNumber).toBe("GUIA-1");
   });
 });

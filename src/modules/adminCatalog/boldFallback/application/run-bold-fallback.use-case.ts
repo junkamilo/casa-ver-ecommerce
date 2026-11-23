@@ -44,7 +44,10 @@ export async function runBoldFallbackUseCase(input: RunBoldFallbackInputDTO): Pr
   for (const order of pendingOrders) {
     if (!order.transactionId) continue;
 
-    const { status, boldPaymentId, error } = await boldService.queryByReference(order.transactionId, input.boldApiKey);
+    // Con link de pago se consulta el link (es el endpoint que sí autoriza la llave); si no, la transacción.
+    const { status, boldPaymentId, error } = order.boldLinkId
+      ? await boldService.queryLinkStatus(order.boldLinkId, input.boldApiKey)
+      : await boldService.queryByReference(order.transactionId, input.boldApiKey);
 
     if (error) {
       results.errors++;

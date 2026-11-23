@@ -154,8 +154,6 @@ export const posOrderStatusSchema = z.object({
   saleNumber: z.string().nullish(),
   saleStatus: z.string().nullish(),
   fulfillmentStatus: z.enum(POS_FULFILLMENT_STATUSES).nullish().transform((v) => v ?? null),
-  trackingNumber: nullableString,
-  trackingUrl: nullableString,
   shippedAt: nullableString,
   deliveredAt: nullableString,
   updatedAt: nullableString,
@@ -178,7 +176,7 @@ export const posCustomerOrderLineSchema = z.object({
 });
 
 /**
- * Pedido web tal como lo guarda el POS (GET /api/public/orders): estado logístico, guía, fechas, destinatario
+ * Pedido web tal como lo guarda el POS (GET /api/public/orders): estado logístico, fechas, destinatario
  * y prendas. La web no guarda nada de esto; «Mis pedidos» y el panel lo leen aquí.
  */
 export const posCustomerOrderSchema = z.object({
@@ -187,8 +185,6 @@ export const posCustomerOrderSchema = z.object({
   status: z.string(),
   fulfillmentStatus: z.enum(POS_FULFILLMENT_STATUSES).nullish().transform((v) => v ?? null),
   fulfillmentLabel: nullableString,
-  trackingNumber: nullableString,
-  trackingUrl: nullableString,
   paidAt: nullableString,
   processingAt: nullableString,
   shippedAt: nullableString,
@@ -242,8 +238,6 @@ export type PosOrderSummary = z.infer<typeof posOrderSummarySchema>;
 /** Cambio de estado hecho en la web que se reporta al POS (POST /orders/{orderNumber}/status). */
 export type PosOrderStatusUpdate = {
   status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED";
-  trackingNumber?: string | null;
-  trackingUrl?: string | null;
   confirmedByCustomer?: boolean;
   note?: string | null;
   changedAt?: string | null;

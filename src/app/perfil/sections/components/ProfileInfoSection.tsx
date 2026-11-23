@@ -10,7 +10,7 @@ import {
   EyeOff,
   Loader2,
   Save,
-  Edit3,
+  Pencil,
   ShieldCheck,
   Phone,
   MailCheck,
@@ -20,8 +20,6 @@ import {
 import { ProfileInfoSectionProps } from "../types";
 import { useProfileInfo } from "../hooks/useProfileInfo";
 import { formatDate } from "../utils";
-
-// ── Field row reutilizable ────────────────────────────────────────────────────
 
 function EditableField({
   label,
@@ -51,45 +49,62 @@ function EditableField({
   type?: string;
 }) {
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-        {icon}
-        {label}
-      </label>
+    <div className="group px-1 py-4 sm:px-2 sm:py-5">
       {editing ? (
-        <div className="flex gap-2">
-          <input
-            type={type}
-            value={inputValue}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={placeholder}
-            className="flex-1 px-4 py-2.5 rounded-lg border border-gray-200 focus:border-[color:var(--theme-accent)] focus:ring-4 focus:ring-[color:var(--theme-accent)]/10 outline-none text-sm"
-          />
-          <button
-            onClick={onSave}
-            disabled={saving}
-            className="px-4 py-2.5 bg-[color:var(--theme-primary)] text-[color:var(--theme-primary-fg)] rounded-lg text-sm font-medium hover:bg-[color:color-mix(in_srgb,var(--theme-primary)_80%,black)] transition-colors disabled:opacity-50 flex items-center gap-2"
-          >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            Guardar
-          </button>
-          <button
-            onClick={onCancel}
-            className="px-3 py-2.5 text-gray-500 hover:bg-gray-100 rounded-lg text-sm"
-          >
-            Cancelar
-          </button>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <label className="flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-[color:var(--theme-primary)]/60 uppercase">
+              {icon}
+              {label}
+            </label>
+            <input
+              type={type}
+              value={inputValue}
+              onChange={(e) => onChange(e.target.value)}
+              placeholder={placeholder}
+              className="w-full rounded-xl border border-[color:var(--theme-primary)]/20 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-[color:var(--theme-primary)] focus:ring-4 focus:ring-[color:var(--theme-primary)]/10"
+            />
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={saving}
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[color:var(--theme-primary)] px-4 text-sm font-semibold text-[color:var(--theme-primary-fg)] transition hover:bg-[color:color-mix(in_srgb,var(--theme-primary)_80%,black)] disabled:opacity-50"
+            >
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              Guardar
+            </button>
+            <button
+              type="button"
+              onClick={onCancel}
+              className="inline-flex h-11 items-center rounded-xl px-4 text-sm font-medium text-gray-500 transition hover:bg-gray-100"
+            >
+              Cancelar
+            </button>
+          </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between bg-gray-50 px-4 py-3 rounded-lg border border-gray-100">
-          <span className="text-sm text-gray-900">
-            {value || <span className="text-gray-400 italic">{placeholder}</span>}
-          </span>
-          <button
-            onClick={onStart}
-            className="text-[color:var(--theme-primary)] hover:bg-[color:var(--theme-primary)]/10 p-1.5 rounded-lg transition-colors"
+        <div className="flex items-center gap-3 sm:gap-4">
+          <span
+            aria-hidden="true"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[color:var(--theme-primary)]/8 text-[color:var(--theme-primary)]"
           >
-            <Edit3 className="w-4 h-4" />
+            {icon}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-bold tracking-[0.16em] text-gray-400 uppercase">{label}</p>
+            <p className="mt-0.5 truncate text-base font-semibold text-gray-900">
+              {value || <span className="font-normal italic text-gray-400">{placeholder}</span>}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onStart}
+            aria-label={`Editar ${label}`}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-gray-400 transition hover:bg-[color:var(--theme-primary)]/8 hover:text-[color:var(--theme-primary)]"
+          >
+            <Pencil className="h-4 w-4" />
           </button>
         </div>
       )}
@@ -97,7 +112,30 @@ function EditableField({
   );
 }
 
-// ── Componente principal ──────────────────────────────────────────────────────
+function ReadOnlyField({
+  label,
+  icon,
+  value,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  value: string;
+}) {
+  return (
+    <div className="flex items-center gap-3 px-1 py-4 sm:gap-4 sm:px-2 sm:py-5">
+      <span
+        aria-hidden="true"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[color:var(--theme-primary)]/8 text-[color:var(--theme-primary)]"
+      >
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-bold tracking-[0.16em] text-gray-400 uppercase">{label}</p>
+        <p className="mt-0.5 truncate text-base font-semibold text-gray-900">{value}</p>
+      </div>
+    </div>
+  );
+}
 
 export function ProfileInfoSection({ profile, onProfileUpdate, onToast }: ProfileInfoSectionProps) {
   const {
@@ -118,154 +156,189 @@ export function ProfileInfoSection({ profile, onProfileUpdate, onToast }: Profil
     facebook: "Facebook",
   };
 
+  const initial = profile.name?.charAt(0).toUpperCase() ?? "U";
+
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
-      {/* Banner */}
-      <div className="bg-gradient-to-r from-[color:var(--theme-primary)] to-[color:color-mix(in_srgb,var(--theme-primary)_88%,white)] p-6 sm:p-8">
-        <div className="flex items-center gap-4">
-          {profile.image ? (
-            <Image
-              src={profile.image}
-              alt={profile.name ?? ""}
-              width={72}
-              height={72}
-              className="rounded-full border-4 border-white/30 shadow-lg"
+    <div className="w-full pb-8">
+      {/* Hero de perfil: avatar grande centrado, estilo app moderna */}
+      <section className="relative overflow-hidden rounded-[28px] bg-white shadow-[0_20px_50px_-28px_rgba(21,71,52,0.35)]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-36 bg-[color:var(--theme-primary)] sm:h-44"
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,color-mix(in_srgb,var(--theme-accent)_35%,transparent),transparent_55%)]" />
+          <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)", backgroundSize: "18px 18px" }} />
+        </div>
+
+        <div className="relative flex flex-col items-center px-5 pt-16 pb-8 text-center sm:px-10 sm:pt-20 sm:pb-10">
+          <div className="relative">
+            <span
+              aria-hidden="true"
+              className="absolute -inset-2 rounded-full bg-[color:var(--theme-accent)]/25 blur-xl"
             />
-          ) : (
-            <div className="w-[72px] h-[72px] rounded-full bg-[color:var(--theme-accent)] text-[color:var(--theme-accent-fg)] flex items-center justify-center font-bold text-2xl border-4 border-white/30 shadow-lg">
-              {profile.name?.charAt(0).toUpperCase() ?? "U"}
-            </div>
-          )}
-          <div className="text-white flex-1">
-            <h1 className="text-2xl font-bold" style={{ fontFamily: "Georgia, serif" }}>
-              {profile.name ?? "Usuario"}
-            </h1>
-            <p className="text-white/70 text-sm flex items-center gap-2 mt-1">
-              <Mail className="w-3.5 h-3.5" />
-              {profile.email}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs bg-white/20 text-white px-3 py-1 rounded-full font-medium">
-                <User className="w-3 h-3" /> Cliente
-              </span>
-              {profile.linkedProviders.map((p) => (
-                <span
-                  key={p}
-                  className="inline-flex items-center gap-1.5 text-xs bg-white/10 text-white/80 px-3 py-1 rounded-full font-medium"
-                >
-                  <Chrome className="w-3 h-3" />
-                  {providerLabel[p] ?? p}
-                </span>
-              ))}
-            </div>
+            {profile.image ? (
+              <Image
+                src={profile.image}
+                alt={profile.name ?? "Foto de perfil"}
+                width={128}
+                height={128}
+                className="relative h-28 w-28 rounded-full border-[5px] border-white object-cover shadow-xl ring-1 ring-black/5 sm:h-32 sm:w-32"
+              />
+            ) : (
+              <div className="relative flex h-28 w-28 items-center justify-center rounded-full border-[5px] border-white bg-[color:var(--theme-accent)] text-4xl font-bold text-[color:var(--theme-accent-fg)] shadow-xl ring-1 ring-black/5 sm:h-32 sm:w-32 sm:text-5xl">
+                {initial}
+              </div>
+            )}
           </div>
-        </div>
-      </div>
 
-      {/* Fields */}
-      <div className="p-6 space-y-6">
-        {/* Nombre */}
-        <EditableField
-          label="Nombre"
-          icon={<User className="w-4 h-4 text-gray-400" />}
-          value={profile.name}
-          placeholder="Sin nombre"
-          editing={editingName}
-          saving={savingName}
-          inputValue={name}
-          onChange={setName}
-          onStart={startEditName}
-          onSave={handleSaveName}
-          onCancel={cancelEditName}
-        />
+          <h1
+            className="mt-5 text-3xl font-bold tracking-tight text-[color:var(--theme-primary)] sm:text-4xl"
+            style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+          >
+            {profile.name ?? "Usuario"}
+          </h1>
+          <p className="mt-2 flex items-center gap-2 text-sm text-gray-500">
+            <Mail className="h-3.5 w-3.5" />
+            {profile.email}
+          </p>
 
-        {/* Teléfono */}
-        <EditableField
-          label="Teléfono"
-          icon={<Phone className="w-4 h-4 text-gray-400" />}
-          value={profile.phone}
-          placeholder="Agregar teléfono"
-          editing={editingPhone}
-          saving={savingPhone}
-          inputValue={phone}
-          onChange={setPhone}
-          onStart={startEditPhone}
-          onSave={handleSavePhone}
-          onCancel={cancelEditPhone}
-          type="tel"
-        />
-
-        {/* Cédula */}
-        <EditableField
-          label="Cédula / NIT"
-          icon={<CreditCard className="w-4 h-4 text-gray-400" />}
-          value={profile.cedula}
-          placeholder="Agregar cédula o NIT"
-          editing={editingCedula}
-          saving={savingCedula}
-          inputValue={cedula}
-          onChange={setCedula}
-          onStart={startEditCedula}
-          onSave={handleSaveCedula}
-          onCancel={cancelEditCedula}
-          type="text"
-        />
-
-        {/* Email */}
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-            <Mail className="w-4 h-4 text-gray-400" />
-            Correo electrónico
-          </label>
-          <div className="bg-gray-50 px-4 py-3 rounded-lg border border-gray-100">
-            <span className="text-sm text-gray-600">{profile.email}</span>
-          </div>
-        </div>
-
-        {/* Email de recuperación */}
-        <EditableField
-          label="Email de recuperación"
-          icon={<MailCheck className="w-4 h-4 text-gray-400" />}
-          value={profile.recoveryEmail}
-          placeholder="Agregar email de recuperación"
-          editing={editingRecoveryEmail}
-          saving={savingRecoveryEmail}
-          inputValue={recoveryEmail}
-          onChange={setRecoveryEmail}
-          onStart={startEditRecoveryEmail}
-          onSave={handleSaveRecoveryEmail}
-          onCancel={cancelEditRecoveryEmail}
-          type="email"
-        />
-
-        {/* Fecha registro */}
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-gray-400" />
-            Miembro desde
-          </label>
-          <div className="bg-gray-50 px-4 py-3 rounded-lg border border-gray-100">
-            <span className="text-sm text-gray-600">
-              {profile.createdAt ? formatDate(profile.createdAt) : "—"}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--theme-primary)]/8 px-3.5 py-1.5 text-xs font-semibold text-[color:var(--theme-primary)]">
+              <User className="h-3.5 w-3.5" />
+              Cliente
             </span>
+            {profile.linkedProviders.map((p) => (
+              <span
+                key={p}
+                className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3.5 py-1.5 text-xs font-medium text-gray-600"
+              >
+                <Chrome className="h-3.5 w-3.5" />
+                {providerLabel[p] ?? p}
+              </span>
+            ))}
+            {profile.createdAt ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3.5 py-1.5 text-xs font-medium text-gray-600">
+                <Calendar className="h-3.5 w-3.5" />
+                Desde {formatDate(profile.createdAt)}
+              </span>
+            ) : null}
           </div>
         </div>
+      </section>
 
-        {/* Cambiar contraseña — solo si tiene password */}
-        {profile.hasPassword && (
-          <div className="pt-4 border-t border-gray-100">
-            {!showPasswordSection ? (
+      {/* Datos personales */}
+      <section className="mt-5 overflow-hidden rounded-[28px] border border-gray-100 bg-white shadow-[0_12px_40px_-24px_rgba(21,71,52,0.28)] sm:mt-6">
+        <header className="border-b border-gray-100 px-5 py-4 sm:px-7">
+          <p className="text-[11px] font-bold tracking-[0.2em] text-[color:var(--theme-accent)] uppercase">
+            Información personal
+          </p>
+          <h2 className="mt-1 text-lg font-bold text-[color:var(--theme-primary)]" style={{ fontFamily: "Georgia, serif" }}>
+            Tus datos de cuenta
+          </h2>
+        </header>
+
+        <div className="divide-y divide-gray-100 px-4 sm:px-5">
+          <EditableField
+            label="Nombre"
+            icon={<User className="h-5 w-5" />}
+            value={profile.name}
+            placeholder="Sin nombre"
+            editing={editingName}
+            saving={savingName}
+            inputValue={name}
+            onChange={setName}
+            onStart={startEditName}
+            onSave={handleSaveName}
+            onCancel={cancelEditName}
+          />
+          <EditableField
+            label="Teléfono"
+            icon={<Phone className="h-5 w-5" />}
+            value={profile.phone}
+            placeholder="Agregar teléfono"
+            editing={editingPhone}
+            saving={savingPhone}
+            inputValue={phone}
+            onChange={setPhone}
+            onStart={startEditPhone}
+            onSave={handleSavePhone}
+            onCancel={cancelEditPhone}
+            type="tel"
+          />
+          <EditableField
+            label="Cédula / NIT"
+            icon={<CreditCard className="h-5 w-5" />}
+            value={profile.cedula}
+            placeholder="Agregar cédula o NIT"
+            editing={editingCedula}
+            saving={savingCedula}
+            inputValue={cedula}
+            onChange={setCedula}
+            onStart={startEditCedula}
+            onSave={handleSaveCedula}
+            onCancel={cancelEditCedula}
+          />
+          <ReadOnlyField
+            label="Correo electrónico"
+            icon={<Mail className="h-5 w-5" />}
+            value={profile.email}
+          />
+          <EditableField
+            label="Email de recuperación"
+            icon={<MailCheck className="h-5 w-5" />}
+            value={profile.recoveryEmail}
+            placeholder="Agregar email de recuperación"
+            editing={editingRecoveryEmail}
+            saving={savingRecoveryEmail}
+            inputValue={recoveryEmail}
+            onChange={setRecoveryEmail}
+            onStart={startEditRecoveryEmail}
+            onSave={handleSaveRecoveryEmail}
+            onCancel={cancelEditRecoveryEmail}
+            type="email"
+          />
+          <ReadOnlyField
+            label="Miembro desde"
+            icon={<Calendar className="h-5 w-5" />}
+            value={profile.createdAt ? formatDate(profile.createdAt) : "—"}
+          />
+        </div>
+      </section>
+
+      {/* Seguridad */}
+      <section className="mt-5 overflow-hidden rounded-[28px] border border-gray-100 bg-white shadow-[0_12px_40px_-24px_rgba(21,71,52,0.28)] sm:mt-6">
+        <header className="border-b border-gray-100 px-5 py-4 sm:px-7">
+          <p className="text-[11px] font-bold tracking-[0.2em] text-[color:var(--theme-accent)] uppercase">
+            Seguridad
+          </p>
+          <h2 className="mt-1 text-lg font-bold text-[color:var(--theme-primary)]" style={{ fontFamily: "Georgia, serif" }}>
+            Acceso a tu cuenta
+          </h2>
+        </header>
+
+        <div className="px-5 py-5 sm:px-7">
+          {profile.hasPassword ? (
+            !showPasswordSection ? (
               <button
+                type="button"
                 onClick={showPasswordForm}
-                className="flex items-center gap-2 text-sm font-medium text-[color:var(--theme-primary)] hover:underline"
+                className="flex w-full items-center gap-4 rounded-2xl border border-gray-100 bg-[color:var(--theme-primary)]/[0.03] px-4 py-4 text-left transition hover:border-[color:var(--theme-primary)]/20 hover:bg-[color:var(--theme-primary)]/[0.06]"
               >
-                <Lock className="w-4 h-4" />
-                Cambiar contraseña
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[color:var(--theme-primary)]/10 text-[color:var(--theme-primary)]">
+                  <Lock className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base font-semibold text-gray-900">Cambiar contraseña</span>
+                  <span className="mt-0.5 block text-sm text-gray-500">
+                    Actualiza tu clave de acceso cuando lo necesites
+                  </span>
+                </span>
+                <Pencil className="h-4 w-4 shrink-0 text-gray-400" />
               </button>
             ) : (
               <form onSubmit={handleChangePassword} className="space-y-4">
-                <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-gray-400" />
+                <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900">
+                  <Lock className="h-4 w-4 text-[color:var(--theme-primary)]" />
                   Cambiar contraseña
                 </h3>
 
@@ -277,14 +350,15 @@ export function ProfileInfoSection({ profile, onProfileUpdate, onToast }: Profil
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       placeholder="Contraseña actual"
                       required
-                      className="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:border-[color:var(--theme-accent)] focus:ring-4 focus:ring-[color:var(--theme-accent)]/10 outline-none text-sm pr-10"
+                      className="w-full rounded-xl border border-gray-200 px-4 py-3 pr-11 text-sm outline-none transition focus:border-[color:var(--theme-primary)] focus:ring-4 focus:ring-[color:var(--theme-primary)]/10"
                     />
                     <button
                       type="button"
                       onClick={toggleCurrentPw}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                      className="absolute top-1/2 right-3 -translate-y-1/2 text-gray-400"
+                      aria-label={showCurrentPw ? "Ocultar contraseña" : "Mostrar contraseña"}
                     >
-                      {showCurrentPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {showCurrentPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
 
@@ -296,14 +370,15 @@ export function ProfileInfoSection({ profile, onProfileUpdate, onToast }: Profil
                       placeholder="Nueva contraseña (mín. 6 caracteres)"
                       required
                       minLength={6}
-                      className="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:border-[color:var(--theme-accent)] focus:ring-4 focus:ring-[color:var(--theme-accent)]/10 outline-none text-sm pr-10"
+                      className="w-full rounded-xl border border-gray-200 px-4 py-3 pr-11 text-sm outline-none transition focus:border-[color:var(--theme-primary)] focus:ring-4 focus:ring-[color:var(--theme-primary)]/10"
                     />
                     <button
                       type="button"
                       onClick={toggleNewPw}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                      className="absolute top-1/2 right-3 -translate-y-1/2 text-gray-400"
+                      aria-label={showNewPw ? "Ocultar contraseña" : "Mostrar contraseña"}
                     >
-                      {showNewPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {showNewPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
 
@@ -314,48 +389,43 @@ export function ProfileInfoSection({ profile, onProfileUpdate, onToast }: Profil
                     placeholder="Confirmar nueva contraseña"
                     required
                     minLength={6}
-                    className="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:border-[color:var(--theme-accent)] focus:ring-4 focus:ring-[color:var(--theme-accent)]/10 outline-none text-sm"
+                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[color:var(--theme-primary)] focus:ring-4 focus:ring-[color:var(--theme-primary)]/10"
                   />
                 </div>
 
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   <button
                     type="submit"
                     disabled={savingPassword}
-                    className="px-5 py-2.5 bg-[color:var(--theme-primary)] text-[color:var(--theme-primary-fg)] rounded-lg text-sm font-medium hover:bg-[color:color-mix(in_srgb,var(--theme-primary)_80%,black)] transition-colors disabled:opacity-50 flex items-center gap-2"
+                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-[color:var(--theme-primary)] px-5 text-sm font-semibold text-[color:var(--theme-primary-fg)] transition hover:bg-[color:color-mix(in_srgb,var(--theme-primary)_80%,black)] disabled:opacity-50"
                   >
-                    {savingPassword ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Lock className="w-4 h-4" />
-                    )}
+                    {savingPassword ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
                     Actualizar contraseña
                   </button>
                   <button
                     type="button"
                     onClick={cancelPasswordForm}
-                    className="px-4 py-2.5 text-gray-500 hover:bg-gray-100 rounded-lg text-sm"
+                    className="inline-flex h-11 items-center rounded-xl px-4 text-sm font-medium text-gray-500 transition hover:bg-gray-100"
                   >
                     Cancelar
                   </button>
                 </div>
               </form>
-            )}
-          </div>
-        )}
-
-        {/* Info si solo tiene OAuth */}
-        {!profile.hasPassword && profile.linkedProviders.length > 0 && (
-          <div className="pt-4 border-t border-gray-100">
-            <p className="text-xs text-gray-400 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-gray-300" />
-              Tu cuenta usa{" "}
-              {profile.linkedProviders.map((p) => providerLabel[p] ?? p).join(", ")} para
-              iniciar sesión — no necesitas contraseña.
+            )
+          ) : profile.linkedProviders.length > 0 ? (
+            <p className="flex items-start gap-3 rounded-2xl bg-[color:var(--theme-primary)]/[0.04] px-4 py-4 text-sm leading-relaxed text-gray-600">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[color:var(--theme-primary)]" />
+              <span>
+                Tu cuenta usa{" "}
+                <strong>{profile.linkedProviders.map((p) => providerLabel[p] ?? p).join(", ")}</strong>{" "}
+                para iniciar sesión — no necesitas contraseña.
+              </span>
             </p>
-          </div>
-        )}
-      </div>
+          ) : (
+            <p className="text-sm text-gray-500">No hay opciones de seguridad adicionales.</p>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

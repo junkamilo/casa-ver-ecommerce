@@ -216,7 +216,7 @@ model Order {
   paymentId          String?       // transaction_id retornado por Bold en el webhook al aprobar
   paymentExpiresAt   DateTime?     // UTC — ventana de gracia para completar pago (snapshot cupón)
 
-  // Logística (estado, guía, envío y entrega): vive en el POS (Tienda → Pedidos) y se lee de
+  // Logística (estado, envío y entrega): vive en el POS (Tienda → Pedidos) y se lee de
   // GET /api/public/orders. La web solo guarda el pago: status = PENDING | PAID | FAILED | CANCELLED | REFUNDED.
 
   items              OrderItem[]

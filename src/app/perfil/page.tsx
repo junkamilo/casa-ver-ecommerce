@@ -3,8 +3,7 @@
 import { Suspense } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { Loader2, CheckCircle, AlertCircle, X } from "lucide-react";
-import AppTopHeader from "@/components/layout/AppTopHeader";
+import { Loader2, CheckCircle, AlertCircle, Menu, X } from "lucide-react";
 import AppSidebar from "@/components/layout/AppSidebar";
 
 import { useProfile } from "./hooks/useProfile";
@@ -12,7 +11,7 @@ import { useProfileNav } from "./sidebar/hooks/useProfileNav";
 import { ProfileInfoSection } from "./sections/components/ProfileInfoSection";
 import { OrdersSection } from "./pedidos/components/OrdersSection";
 import { AddressesSection } from "./direcciones/components/AddressesSection";
-import { BREADCRUMB_LABELS, PERFIL_NAV } from "./constants";
+import { PERFIL_NAV } from "./constants";
 import type { ProfileSection } from "./sidebar/types";
 
 function PerfilContent() {
@@ -112,20 +111,21 @@ function PerfilContent() {
       />
 
       {/* Right side */}
-      <div className="flex-1 flex flex-col h-screen overflow-hidden">
+      <div className="relative flex-1 flex flex-col h-screen overflow-hidden">
+        {/* En el teléfono el menú vive en el drawer: este botón lo abre (antes estaba en el encabezado). */}
+        <button
+          type="button"
+          onClick={isSidebarOpen ? toggleSidebar : openSidebar}
+          aria-label="Abrir menú de mi cuenta"
+          className="fixed top-4 left-4 z-40 grid h-11 w-11 place-items-center rounded-full bg-white text-[color:var(--theme-primary)] shadow-lg ring-1 ring-black/5 transition hover:bg-gray-50 md:hidden"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
 
-        {/* Top bar */}
-        <AppTopHeader
-          onMenuOpen={isSidebarOpen ? toggleSidebar : openSidebar}
-          breadcrumbRoot="Mi Cuenta"
-          breadcrumbCurrent={BREADCRUMB_LABELS[activeSection]}
-        />
-
-        {/* Main content */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-5 bg-gray-50 scrollbar-hide">
+        <main className="flex-1 overflow-y-auto bg-[#F4F7F5] p-4 pt-16 scrollbar-hide sm:p-6 md:pt-6 lg:p-8">
           <div className="w-full">
             {fetchError && activeSection !== "perfil" && (
-              <div className="mb-4 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800">
+              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                 No pudimos cargar todos los datos de tu cuenta, pero puedes ver tus pedidos normalmente.
               </div>
             )}

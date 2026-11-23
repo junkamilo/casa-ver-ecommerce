@@ -250,7 +250,7 @@ describe("Collections — transformProduct (sets)", () => {
 });
 
 describe("Collections — transformProduct (con stock)", () => {
-  it("badge 'Agotado' cuando todos los variants tienen stock 0", () => {
+  it("sin badge 'Agotado' cuando todos los variants tienen stock 0 (sobre pedido)", () => {
     const result = transformProduct(
       baseProduct({
         colors: [
@@ -263,7 +263,7 @@ describe("Collections — transformProduct (con stock)", () => {
         ],
       }),
     );
-    expect(result.badge).toBe("Agotado");
+    expect(result.badge).toBeUndefined();
   });
 
   it("badge 'En Oferta' cuando hay stock y isOnSale=true", () => {
@@ -283,7 +283,7 @@ describe("Collections — transformProduct (con stock)", () => {
     expect(result.badge).toBe("En Oferta");
   });
 
-  it("para sets, agrega stock de items[].colors[].variants", () => {
+  it("para sets, con stock 0 en items no marca 'Agotado' (sobre pedido)", () => {
     const result = transformProduct(
       baseProduct({
         isSet: true,
@@ -317,7 +317,7 @@ describe("Collections — transformProduct (con stock)", () => {
         ],
       }),
     );
-    expect(result.badge).toBe("Agotado");
+    expect(result.badge).toBeUndefined();
   });
 });
 

@@ -24,7 +24,12 @@ interface UseCheckoutOptions {
 }
 
 export function useCheckout(options?: UseCheckoutOptions) {
-  const { items, closeCart, clearCart, buyNowItem, clearBuyNow } = useCart();
+  const { items, closeCart, clearCart, buyNowItem, clearBuyNow, refreshPrices, cambiosPrecio } = useCart();
+
+  // Al entrar al checkout, los precios se piden al POS: lo que se muestra es lo que se cobra.
+  useEffect(() => {
+    void refreshPrices();
+  }, [refreshPrices]);
   const [preferBuyNow, setPreferBuyNow] = useState(false);
 
   useEffect(() => {
@@ -366,6 +371,7 @@ export function useCheckout(options?: UseCheckoutOptions) {
   return {
     form,
     items: checkoutItems,
+    cambiosPrecio,
     subtotal,
     netSubtotal,
     shippingCost,
