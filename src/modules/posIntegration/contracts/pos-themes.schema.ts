@@ -37,7 +37,6 @@ export const posThemeTokensSchema = z.object({
   colors: posThemeColorsSchema,
   typography: posThemeTypographySchema,
   radius: posThemeRadiusSchema,
-  seasonalBadge: z.string().max(60).nullish().transform((v) => v ?? null),
   announcementBar: posThemeAnnouncementBarSchema.nullish().transform(
     (v) =>
       v ?? {
@@ -84,7 +83,6 @@ export const DEFAULT_CASA_VERDE_THEME: PosThemeTokens = {
     fontBody: "sans",
   },
   radius: "md",
-  seasonalBadge: "Moda con esencia natural",
   announcementBar: {
     enabled: true,
     text: "Envíos gratis a toda Colombia por compras superiores a $150.000",

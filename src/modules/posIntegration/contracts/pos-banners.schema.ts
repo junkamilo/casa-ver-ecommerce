@@ -17,7 +17,6 @@ export const posHeroSlideSchema = z.object({
   subheadline: z.string().nullish(),
   mediaFocus: z.record(z.string(), focusPointSchema).nullish(),
   playFullVideo: z.boolean().default(false),
-  linkUrl: z.string().nullish(),
 });
 
 export const posHeroSchema = z.object({

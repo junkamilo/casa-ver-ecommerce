@@ -30,9 +30,9 @@ export function getProductBadgeClassName(
     case "Nuevo Producto":
       return `${base} bg-red-600`;
     case "En Oferta":
-      return `${base} bg-[#C19A6B]`;
+      return `${base} bg-[var(--theme-accent)]`;
     case "Nuevo y en Oferta":
-      return `${base} bg-[#154734]`;
+      return `${base} bg-[var(--theme-primary)]`;
     case "Agotado":
       return `${base} bg-red-600`;
     default:

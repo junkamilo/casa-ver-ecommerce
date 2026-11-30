@@ -99,7 +99,7 @@ describe("Módulo de Temas Estacionales POS → Web", () => {
     expect(global.fetch).toHaveBeenCalledWith(
       "https://pos.casaverde.test/api/public/theme/active",
       expect.objectContaining({
-        next: { revalidate: 3600, tags: [POS_THEME_CACHE_TAG] },
+        cache: "no-store",
       }),
     );
   });

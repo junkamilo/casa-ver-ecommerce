@@ -1,5 +1,10 @@
 import { isPosMediaUrl } from "@/lib/image-hosts";
-import type { MappedPosProduct } from "@/modules/posIntegration/domain/pos-mapper";
+import type { PosProduct } from "@/modules/posIntegration/contracts/pos-catalog.schema";
+import {
+  mapPosProduct,
+  type MappedPosProduct,
+  resolveComparePrice,
+} from "@/modules/posIntegration/domain/pos-mapper";
 import type { RawColor, RawProductDetail } from "./product-detail.entity";
 
 /** Lo que la web decide sobre un producto del POS (`product_web_settings`). */
@@ -35,21 +40,30 @@ export function resolveWebOnSale(mapped: MappedPosProduct, overlay: ProductWebOv
   return mapped.labels.isOnSale || Boolean(overlay?.isOnSale);
 }
 
-/**
- * Producto del POS en la forma que consumen los mappers del PDP. Identidad: `id` = slug y cada variante
- * con `id` = SKU del POS (`pos-<slug>-<colorId>-<sizeId>`), que es lo que el carrito y el checkout usan.
- */
-export function posToRawProductDetail(
-  mapped: MappedPosProduct,
-  overlay: ProductWebOverlay | null,
-): RawProductDetail {
-  const colors: RawColor[] = mapped.colors.map((color, index) => ({
+function mappedColorsToRaw(mapped: MappedPosProduct): RawColor[] {
+  return mapped.colors.map((color, index) => ({
     id: `${mapped.posSlug}-color-${index}`,
     name: color.name,
     hexCode: color.hexCode,
     images: color.images.map((img) => ({ url: img.url, altText: img.altText })),
     variants: color.variants.map((v) => ({ id: v.sku, sku: v.sku, size: v.size, stock: v.stock })),
   }));
+}
+
+/**
+ * Producto del POS en la forma que consumen los mappers del PDP. Identidad: `id` = slug y cada variante
+ * con `id` = SKU del POS (`pos-<slug>-<colorId>-<sizeId>`), que es lo que el carrito y el checkout usan.
+ *
+ * `pieceProducts`: fichas completas de cada pieza (por slug) para precio, tachado y colores en el PDP del set.
+ */
+export function posToRawProductDetail(
+  mapped: MappedPosProduct,
+  overlay: ProductWebOverlay | null,
+  components: PosProduct["components"] = [],
+  pieceProducts: ReadonlyMap<string, PosProduct> = new Map(),
+): RawProductDetail {
+  const colors = mappedColorsToRaw(mapped);
+  const isSet = components.length > 0;
 
   return {
     id: mapped.posSlug,
@@ -60,14 +74,33 @@ export function posToRawProductDetail(
     comparePrice: mapped.comparePrice,
     videoUrl: resolveWebVideo(mapped, overlay),
     coverImageUrl: resolveWebCover(mapped, overlay),
-    isSet: false,
+    isSet,
     isProductNew: mapped.labels.isProductNew,
     isProductNewAt: mapped.labels.isProductNewAt,
     isOnSale: resolveWebOnSale(mapped, overlay),
     // Las fotos del POS son por color; la galería general es la portada.
     images: [],
     colors,
-    items: [],
+    items: components.map((c, index) => {
+      const slug = c.slug ? c.slug.trim().toLowerCase() : null;
+      const piece = slug ? pieceProducts.get(slug) : undefined;
+      const pieceMapped = piece ? mapPosProduct(piece) : null;
+      const sale = pieceMapped?.basePrice ?? c.salePrice;
+      const compare =
+        pieceMapped?.comparePrice ?? resolveComparePrice(c.salePrice, c.displayPrice);
+      return {
+        id: slug ?? `${mapped.posSlug}-pieza-${index + 1}`,
+        name: c.name,
+        price: sale,
+        comparePrice: compare,
+        coverImageUrl: pieceMapped?.coverImageUrl ?? c.coverImageUrl,
+        colors: pieceMapped
+          ? mappedColorsToRaw(pieceMapped)
+          : c.cardFeatured
+            ? colors
+            : [],
+      };
+    }),
   };
 }
 

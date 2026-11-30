@@ -8,11 +8,11 @@ import {
 import { getPosApiConfig, isPosCatalogConfigured } from "./pos-config";
 
 // Tema activo desde el POS (md/PLAN-IMPLEMENTACION-MODULO-TEMAS-POS-vs-WEB.md §8).
-// Se cachea en el servidor con Next.js Data Cache (tag `pos-theme`, 1 h de respaldo) y se purga
-// al instante cuando el POS envía el webhook `theme.activated` / `theme.upserted`.
+// Se pide al POS en cada render (`cache: "no-store"`): con caché de datos, un tema activado en Diseño → Temas
+// quedaba congelado en el HTML prerenderizado del build (la purga por etiqueta no lo refrescaba). Así cada
+// página lee el tema activo real, y el webhook `theme.activated` solo refresca lo demás.
 
 const REQUEST_TIMEOUT_MS = 4_000;
-const REVALIDATE_SECONDS = 3600;
 
 export const POS_THEME_CACHE_TAG = "pos-theme";
 
@@ -39,10 +39,7 @@ export async function fetchActiveThemeTokens(): Promise<PosThemeTokens> {
         Accept: "application/json",
         "X-Channel": "WEB",
       },
-      next: {
-        revalidate: REVALIDATE_SECONDS,
-        tags: [POS_THEME_CACHE_TAG],
-      },
+      cache: "no-store",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 

@@ -89,7 +89,7 @@ export default function ReviewsSection({
                   </span>
                 </div>
               ) : (
-                <div className="overflow-y-auto max-h-105 pr-2 space-y-0 scrollbar-thin scrollbar-thumb-[#C19A6B]/30 scrollbar-track-transparent">
+                <div className="overflow-y-auto max-h-105 pr-2 space-y-0 scrollbar-thin scrollbar-thumb-[var(--theme-accent)]/30 scrollbar-track-transparent">
                   {reviews.map((review, index) => (
                     <div key={index}>
                       <div className="flex items-start gap-3 py-4">

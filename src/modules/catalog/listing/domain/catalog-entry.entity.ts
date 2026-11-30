@@ -1,5 +1,5 @@
 import type { PosProduct } from "@/modules/posIntegration/contracts/pos-catalog.schema";
-import { mapPosProduct } from "@/modules/posIntegration/domain/pos-mapper";
+import { mapPosProduct, resolveComparePrice } from "@/modules/posIntegration/domain/pos-mapper";
 import type { PosCollection, PosTaxonomy } from "@/modules/posIntegration/domain/pos-category-view";
 import type { RawCollectionProduct } from "@/modules/collections/domain/product-mapper.entity";
 import {
@@ -32,6 +32,8 @@ export interface CatalogEntry {
   suggestedAt: Date | null;
   /** Slugs de las colecciones del POS donde aparece (categorías y subcategorías). */
   categorySlugs: string[];
+  /** Slugs de las piezas si el producto es un conjunto (vacío si no lo es): un conjunto y sus piezas son un solo producto. */
+  componentSlugs: string[];
   search: Required<SearchRelevanceFields>;
 }
 
@@ -58,6 +60,15 @@ export function posToCatalogEntry(
     .map((webId) => taxonomy.byWebId.get(webId))
     .filter((c): c is PosCollection => Boolean(c));
 
+  const isSet = pos.components.length > 0;
+  // Colores de la card: el POS ya publica en el padre los de la pieza destacada (primera).
+  const cardColors = mapped.colors.map((color) => ({
+    name: color.name,
+    hexCode: color.hexCode,
+    images: color.images.slice(0, 1).map((img) => ({ url: img.url })),
+    variants: color.variants.map((v) => ({ stock: v.stock })),
+  }));
+
   return {
     slug: mapped.posSlug,
     source: "POS",
@@ -66,27 +77,32 @@ export function posToCatalogEntry(
       slug: mapped.posSlug,
       basePrice: mapped.basePrice,
       comparePrice: mapped.comparePrice,
-      isSet: false,
+      isSet,
       isProductNew: mapped.labels.isProductNew,
       isProductNewAt: mapped.labels.isProductNewAt,
       isOnSale: resolveWebOnSale(mapped, settings),
       coverImageUrl: resolveWebCover(mapped, settings),
       images: [],
-      items: [],
-      colors: mapped.colors.map((color) => ({
-        name: color.name,
-        hexCode: color.hexCode,
-        images: color.images.slice(0, 1).map((img) => ({ url: img.url })),
-        variants: color.variants.map((v) => ({ stock: v.stock })),
+      // Piezas del conjunto: precio/tachado de cada una; la card usa la marcada cardFeatured (la primera).
+      items: pos.components.map((c) => ({
+        price: c.salePrice,
+        comparePrice: resolveComparePrice(c.salePrice, c.displayPrice),
+        coverImageUrl: c.coverImageUrl,
+        isCardFeatured: c.cardFeatured,
+        // Sin colores por pieza en el listado: la card usa los del padre (pieza destacada).
+        colors: c.cardFeatured ? cardColors : [],
       })),
+      colors: cardColors,
     },
     // Sin alta registrada (producto aún no visto por el webhook): su última actualización en el POS.
     publishedAt: settings?.publishedAt ?? parseDate(pos.updatedAt) ?? new Date(0),
     isFeatured: mapped.labels.isFeatured,
-    isNew: settings?.isNew ?? false,
+    // Nuevos ingresos: la etiqueta NEW_ARRIVAL del POS o la bandera que marca la web.
+    isNew: mapped.labels.isNewArrival || (settings?.isNew ?? false),
     isSuggested: mapped.labels.isSuggested,
     suggestedAt: mapped.labels.suggestedAt,
     categorySlugs: [...new Set(categories.map((c) => c.slug))],
+    componentSlugs: pos.components.flatMap((c) => (c.slug ? [c.slug] : [])),
     search: {
       name: mapped.name,
       slug: mapped.posSlug,
@@ -94,7 +110,7 @@ export function posToCatalogEntry(
       metaDescription: settings?.metaDescription ?? null,
       description: mapped.description,
       categoryNames: [...new Set(categories.map((c) => c.name))],
-      itemNames: [],
+      itemNames: pos.components.map((c) => c.name),
     },
   };
 }

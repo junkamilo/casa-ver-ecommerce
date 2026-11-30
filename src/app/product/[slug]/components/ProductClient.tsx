@@ -9,7 +9,6 @@ import ColorSelector from "./ColorSelector";
 import SizeSelector from "./SizeSelector";
 import QuantityPicker from "./QuantityPicker";
 import ProductAccordion from "./ProductAccordion";
-import SetComponents from "./SetComponents";
 import ProductDescriptionContent from "./ProductDescriptionContent";
 import ReviewsSection from "./ReviewsSection";
 import RecommendedProducts from "./RecommendedProducts";
@@ -27,7 +26,6 @@ const CANTIDAD_MAXIMA_SOBRE_PEDIDO = 10
 
 export default function ProductClient({
   product,
-  setComponents = [],
   recommended,
   existingReview,
   isAuthenticated,
@@ -285,8 +283,6 @@ export default function ProductClient({
                 </div>
               ))}
             </div>
-
-            <SetComponents components={setComponents} />
 
             {/* Acordeones */}
             <ProductAccordion

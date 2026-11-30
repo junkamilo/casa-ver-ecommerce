@@ -93,6 +93,8 @@ export interface MappedPosLabels {
   /** Etiqueta ON_SALE del POS. Sin ella, la oferta manual de la web se respeta (ver repositorio). */
   isOnSale: boolean;
   isOnSaleAt: Date | null;
+  /** Etiqueta NEW_ARRIVAL del POS: el producto sale en la colección Nuevos ingresos. */
+  isNewArrival: boolean;
 }
 
 export interface MappedPosProduct {
@@ -135,6 +137,7 @@ export function mapPosLabels(labels: PosProduct["labels"]): MappedPosLabels {
     suggestedAt: suggested ? (parseDate(suggested.assignedAt) ?? new Date()) : null,
     isOnSale: Boolean(onSale),
     isOnSaleAt: onSale ? (parseDate(onSale.assignedAt) ?? new Date()) : null,
+    isNewArrival: byCode.has("NEW_ARRIVAL"),
   };
 }
 

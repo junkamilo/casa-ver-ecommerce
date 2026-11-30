@@ -18,6 +18,5 @@ export function mapPosHeroSlides(slides: PosHeroSlide[]): Slide[] {
       subheadline: s.subheadline ?? undefined,
       mediaFocus: normalizeMediaFocus(s.mediaFocus),
       playFullVideo: s.mediaType === "video" && s.playFullVideo,
-      href: s.linkUrl ?? undefined,
     }));
 }

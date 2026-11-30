@@ -63,8 +63,9 @@ export function useProductClient(
   const activePrice = activeItem
     ? (activeItem.price ?? product.basePrice)
     : product.basePrice;
+  // Pieza del set: su tachado; si falta, el del conjunto (primera pieza / padre).
   const activeComparePrice = activeItem
-    ? activeItem.comparePrice
+    ? (activeItem.comparePrice ?? product.comparePrice)
     : product.comparePrice;
   const activeDescription = activeItem
     ? (activeItem.description ?? product.description)

@@ -185,6 +185,47 @@ describe("getCatalog", () => {
     const recommended = await getRecommendedEntries("blusa-lino");
     expect(recommended.map((e) => e.slug)).toEqual(["falda-midi"]);
   });
+
+  // Un conjunto y sus piezas son un solo producto en las sugerencias.
+  const pieza = (slug: string, position: number) => ({
+    slug,
+    name: slug.replace(/-/g, " "),
+    position,
+    cardFeatured: position === 1,
+    salePrice: 90000,
+    displayPrice: null,
+    coverImageUrl: `/media/${slug}.jpg`,
+  });
+  const conjunto = () =>
+    pos("set-nova", { components: [pieza("set-con-short", 1), pieza("set-con-pantalon", 2)] });
+
+  it("una pieza no recomienda a su conjunto ni a sus hermanas", async () => {
+    mockFetchCatalog.mockResolvedValue([
+      pos("blusa-lino"),
+      conjunto(),
+      pos("set-con-short"),
+      pos("set-con-pantalon"),
+    ]);
+    const recommended = await getRecommendedEntries("set-con-short");
+    expect(recommended.map((e) => e.slug)).toEqual(["blusa-lino"]);
+  });
+
+  it("un conjunto aparece una sola vez, por el conjunto y no por sus piezas", async () => {
+    mockFetchCatalog.mockResolvedValue([
+      pos("blusa-lino"),
+      conjunto(),
+      pos("set-con-short"),
+      pos("set-con-pantalon"),
+    ]);
+    const recommended = await getRecommendedEntries("blusa-lino");
+    expect(recommended.map((e) => e.slug)).toEqual(["set-nova"]);
+  });
+
+  it("una pieza cuyo conjunto no está publicado sigue siendo un producto suelto", async () => {
+    mockFetchCatalog.mockResolvedValue([pos("blusa-lino"), pos("set-con-short")]);
+    const recommended = await getRecommendedEntries("blusa-lino");
+    expect(recommended.map((e) => e.slug)).toEqual(["set-con-short"]);
+  });
 });
 
 describe("listados sobre el catálogo", () => {

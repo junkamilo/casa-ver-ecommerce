@@ -10,12 +10,14 @@ import {
   type RawProductDetail,
 } from "../domain/product-detail.entity";
 import { posToRawProductDetail } from "../domain/pos-product-detail.entity";
-import type { ProductDetailResultDTO, SetComponentDTO } from "../contracts/product-detail.dto";
+import type { ProductDetailResultDTO } from "../contracts/product-detail.dto";
 import { transformProduct } from "@/modules/collections/domain/product-mapper.entity";
 import { mapPosProduct, normalizePosSlug } from "@/modules/posIntegration/domain/pos-mapper";
 import { getRecommendedEntries } from "@/modules/catalog/listing/application/get-catalog";
 import { toCard } from "@/modules/catalog/listing/domain/catalog-entry.entity";
 import { resolveProductSource } from "./resolve-product-source";
+import { fetchProductForRender } from "@/modules/posIntegration/infrastructure/pos-catalog.read";
+import type { PosProduct } from "@/modules/posIntegration/contracts/pos-catalog.schema";
 import {
   fetchProductReviewsForRender,
   getOwnReview,
@@ -36,24 +38,36 @@ export interface GetProductDetailInput {
   userEmail: string | null;
 }
 
-/** Producto a pintar (del POS + capa web) y, si es un conjunto, sus piezas. */
-async function loadProduct(
-  slug: string,
-): Promise<{ product: RawProductDetail; setComponents: SetComponentDTO[] } | null> {
+/** Fichas completas de las piezas del conjunto (colores, precio y tachado de cada una). */
+async function loadPieceProducts(components: PosProduct["components"]): Promise<Map<string, PosProduct>> {
+  const slugs = [
+    ...new Set(
+      components
+        .map((c) => (c.slug ? normalizePosSlug(c.slug) : null))
+        .filter((s): s is string => Boolean(s)),
+    ),
+  ];
+  const pieces = await Promise.all(slugs.map((s) => fetchProductForRender(s)));
+  const bySlug = new Map<string, PosProduct>();
+  for (let i = 0; i < slugs.length; i++) {
+    const piece = pieces[i];
+    if (piece) bySlug.set(slugs[i], piece);
+  }
+  return bySlug;
+}
+
+/** Producto a pintar (del POS + capa web); si es conjunto, carga las fichas de cada pieza. */
+async function loadProduct(slug: string): Promise<RawProductDetail | null> {
   const resolved = await resolveProductSource(slug);
   if (!resolved) return null;
-  return {
-    product: posToRawProductDetail(mapPosProduct(resolved.pos), resolved.overlay),
-    setComponents: [...resolved.pos.components]
-      .sort((a, b) => a.position - b.position)
-      .map((piece) => ({
-        slug: piece.slug ? normalizePosSlug(piece.slug) : null,
-        name: piece.name,
-        position: piece.position,
-        price: piece.salePrice,
-        imageUrl: piece.coverImageUrl,
-      })),
-  };
+  const components = resolved.pos.components;
+  const pieceProducts = components.length > 0 ? await loadPieceProducts(components) : new Map();
+  return posToRawProductDetail(
+    mapPosProduct(resolved.pos),
+    resolved.overlay,
+    components,
+    pieceProducts,
+  );
 }
 
 /** Reseñas aprobadas del POS; si el POS no responde, la ficha se pinta sin reseñas. */
@@ -92,9 +106,8 @@ async function loadOwnReview(slug: string, email: string): Promise<{ rating: num
 export async function getProductDetailUseCase(
   input: GetProductDetailInput,
 ): Promise<ProductDetailResultDTO | null> {
-  const loaded = await loadProduct(input.slug);
-  if (!loaded) return null;
-  const { product, setComponents } = loaded;
+  const product = await loadProduct(input.slug);
+  if (!product) return null;
 
   const [reviews, ownReview, buyerOrders, recommended] = await Promise.all([
     loadReviews(product.slug),
@@ -127,7 +140,6 @@ export async function getProductDetailUseCase(
 
   return {
     product: uiProduct,
-    setComponents,
     recommended: recommended.map((entry) => transformProduct(toCard(entry))),
     existingReview: ownReview,
     reviews: mapProductReviews(reviews.reviews),

@@ -38,13 +38,46 @@ export const getCatalog = cache(async (): Promise<CatalogEntry[]> => {
   }
 });
 
-/** Productos que comparten categoría con `slug` (recomendados del PDP), más nuevos primero. */
+/**
+ * Recomendados del PDP: productos que comparten categoría con `slug`, más nuevos primero, sin repetir un mismo producto.
+ * Un conjunto y sus piezas son un solo producto: ni el conjunto ni sus piezas se recomiendan si el producto actual es
+ * parte de ese conjunto, y cada conjunto aparece una sola vez, por el conjunto y nunca por sus piezas.
+ */
 export async function getRecommendedEntries(slug: string, take = 4): Promise<CatalogEntry[]> {
-  const catalog = await getCatalog();
+  return recomendadosSinRepetir(await getCatalog(), slug, take);
+}
+
+/** Recomendados sin repetir un producto (función pura: ver `getRecommendedEntries`). */
+export function recomendadosSinRepetir(catalog: CatalogEntry[], slug: string, take = 4): CatalogEntry[] {
   const current = catalog.find((entry) => entry.slug === slug);
   if (!current || current.categorySlugs.length === 0) return [];
   const categories = new Set(current.categorySlugs);
+
+  // Cada pieza es de su conjunto publicado; si el conjunto no está publicado, la pieza es un producto suelto.
+  const conjuntoDePieza = new Map<string, string>();
+  for (const entry of catalog) {
+    for (const pieza of entry.componentSlugs) conjuntoDePieza.set(pieza, entry.slug);
+  }
+  const familiaDe = (productSlug: string) => conjuntoDePieza.get(productSlug) ?? productSlug;
+
+  // La entrada que representa a cada familia: su conjunto si está publicado; si no, el producto suelto.
+  const representante = new Map<string, string>();
+  for (const entry of catalog) {
+    if (entry.componentSlugs.length > 0) representante.set(entry.slug, entry.slug);
+  }
+  for (const entry of catalog) {
+    const familia = familiaDe(entry.slug);
+    if (!representante.has(familia)) representante.set(familia, entry.slug);
+  }
+
+  const familiaActual = familiaDe(slug);
   return catalog
-    .filter((entry) => entry.slug !== slug && entry.categorySlugs.some((c) => categories.has(c)))
+    .filter(
+      (entry) =>
+        entry.slug !== slug &&
+        familiaDe(entry.slug) !== familiaActual &&
+        representante.get(familiaDe(entry.slug)) === entry.slug &&
+        entry.categorySlugs.some((c) => categories.has(c)),
+    )
     .slice(0, take);
 }

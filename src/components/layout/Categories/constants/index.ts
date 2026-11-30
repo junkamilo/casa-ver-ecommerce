@@ -11,8 +11,8 @@ export const SECTION_CONFIG = {
   titleItalic: "Categoría",
   href: "/collections",
   linkText: "VER TODO",
-  textColor: "text-[#154734]",
-  hoverColor: "hover:text-[#C19A6B]",
+  textColor: "text-[var(--theme-primary)]",
+  hoverColor: "hover:text-[var(--theme-accent)]",
   fontClass: "font-light",
   emptyMessage: "Pronto agregaremos nuevas categorías y colecciones.",
 } as const;

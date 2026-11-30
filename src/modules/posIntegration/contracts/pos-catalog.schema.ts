@@ -28,7 +28,7 @@ export const posClassificationSchema = z.object({
   primary: z.boolean().default(false),
 });
 
-/** Etiqueta de vitrina del POS: BEST_SELLER | PRODUCT_NEW | SUGGEST_POPUP | ON_SALE (en oferta). */
+/** Etiqueta de vitrina del POS: BEST_SELLER | PRODUCT_NEW | SUGGEST_POPUP | ON_SALE (en oferta) | NEW_ARRIVAL (nuevos ingresos). */
 export const posLabelSchema = z.object({
   code: z.string().min(1),
   assignedAt: nullableString,

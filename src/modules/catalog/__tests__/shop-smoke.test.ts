@@ -46,6 +46,7 @@ function entry(slug: string, overrides: Partial<CatalogEntry["card"]> = {}, name
     isSuggested: false,
     suggestedAt: null,
     categorySlugs: [],
+    componentSlugs: [],
     search: {
       name,
       slug,
