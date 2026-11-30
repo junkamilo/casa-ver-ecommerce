@@ -330,7 +330,8 @@ export class PrismaProductRepository {
           name: dto.name.trim(),
           description: dto.description ? dto.description.trim() : "",
           basePrice: dto.basePrice != null ? dto.basePrice : undefined,
-          comparePrice: dto.comparePrice != null ? dto.comparePrice : undefined,
+          // null = el admin borró el "Precio Antes" → escribir NULL. undefined = el payload no lo trae → no tocar la columna.
+          comparePrice: dto.comparePrice !== undefined ? (dto.comparePrice || null) : undefined,
           status: dto.status,
           isFeatured: dto.isFeatured,
           isNew: dto.isNew,
